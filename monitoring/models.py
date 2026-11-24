@@ -64,3 +64,24 @@ class Alert(models.Model):
 
     def __str__(self):
         return self.alert_type
+
+class Subscription(models.Model):
+    location = models.CharField(
+        max_length=100
+    )
+    
+    email = models.EmailField()
+
+    enabled = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return (
+            f"{self.email} -> "
+            f"{self.location}"
+        )

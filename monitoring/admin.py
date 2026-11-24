@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Device, WeatherReading, Alert
+from .models import Device, WeatherReading, Alert, Subscription
 
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
@@ -35,4 +35,23 @@ class AlertAdmin(admin.ModelAdmin):
     list_filter = (
         "alert_type",
         "sent",
+    )
+
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = (
+        "email",
+        "location",
+        "enabled",
+        "created_at"
+    )
+
+    list_filter = (
+        "location",
+        "enabled"
+    )
+
+    search_fields = (
+        "email",
+        "location"
     )

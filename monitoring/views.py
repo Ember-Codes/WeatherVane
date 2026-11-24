@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from .models import Device, WeatherReading
 from .serializers import DeviceSerializer, WeatherReadingSerializer
+from .services import evaluate_reading
 
 @api_view(["POST"])
 def create_reading(request):
@@ -12,7 +13,8 @@ def create_reading(request):
     )
 
     if serializer.is_valid():
-        serializer.save()
+        reading = serializer.save()
+        evaluate_reading(reading)
 
         return Response(
             serializer.data,
