@@ -1,7 +1,9 @@
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .serializers import WeatherReadingSerializer
+from django.shortcuts import get_object_or_404
+from .models import Device, WeatherReading
+from .serializers import DeviceSerializer, WeatherReadingSerializer
 
 @api_view(["POST"])
 def create_reading(request):
@@ -21,3 +23,46 @@ def create_reading(request):
         serializer.errors,
         status=status.HTTP_400_BAD_REQUEST
     )
+
+@api_view(["GET"])
+def device_config(request, device_id):
+    device = get_object_or_404(
+        Device,
+        pk=device_id
+    )
+
+    serializer = DeviceSerializer(device)
+
+    return Response(serializer.data)
+
+@api_view(["GET"])
+def current_reading(request):
+    reading = (
+        WeatherReading.objects
+        .order_by("-timestamp")
+        .first()
+    )
+
+    if reading is None:
+        return Response(
+            {"error": "No readings found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    
+    serializer = WeatherReadingSerializer(reading)
+
+    return Response(serializer.data)
+
+@api_view(["GET"])
+def reading_history(request):
+    readings = (
+        WeatherReading.objects
+        .order_by("-timestamp")
+    )
+
+    serializer = WeatherReadingSerializer(
+        readings,
+        many=True
+    )
+
+    return Response(serializer.data)
