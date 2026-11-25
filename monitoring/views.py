@@ -1,11 +1,12 @@
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from .models import Device, WeatherReading
+from .models import Device, WeatherReading, Alert
 from .serializers import DeviceSerializer, WeatherReadingSerializer
 from .services import evaluate_reading
+import json
 
 @api_view(["POST"])
 def create_reading(request):
@@ -87,3 +88,82 @@ def reading_history(request):
     )
 
     return Response(serializer.data)
+
+def dashboard(request):
+    latest_reading = (
+        WeatherReading.objects
+        .order_by("-timestamp")
+        .first()
+    )
+
+    readings = (
+        WeatherReading.objects
+        .order_by("timestamp")
+    )
+
+    devices = Device.objects.all()
+
+    alerts = (
+        Alert.objects
+        .order_by("-created_at")[:10]
+    )
+
+    chart_labels = []
+
+    datasets = []
+
+    colors = [
+        "#0d6efd",
+        "#dc3545",
+        "#198754",
+        "#fd7e14",
+        "#6f42c1"
+    ]
+
+    for index, device in enumerate(devices):
+        device_readings = (
+            WeatherReading.objects
+            .filter(device=device)
+            .order_by("timestamp")
+        )
+
+        if not chart_labels:
+            chart_labels = [
+                reading.timestamp.strftime("%H:%M")
+                for reading in device_readings
+            ]
+
+        datasets.append(
+            {
+            "label": device.name,
+            "data": [
+                reading.temperature
+                for reading in device_readings
+            ],
+
+            "borderColor":
+                colors[index % len(colors)],
+
+            "tension": 0.3
+            }
+        )
+
+    context = {
+        "latest_reading": latest_reading,
+        "devices": devices,
+        "alerts": alerts,
+
+        "chart_labels": json.dumps(
+            chart_labels
+        ),
+
+        "chart_datasets": json.dumps(
+            datasets
+        )
+    }
+
+    return render(
+        request,
+        "dashboard.html",
+        context
+    )

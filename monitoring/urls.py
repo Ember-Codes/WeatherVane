@@ -1,7 +1,14 @@
 from django.urls import path
-from .views import create_reading, device_config, current_reading, reading_history, device_heartbeat
+from .views import create_reading, device_config, current_reading, reading_history, device_heartbeat, dashboard
 
 urlpatterns = [
+
+    path(
+        "",
+        dashboard,
+        name="dashboard"
+    ),
+
     path(
         "readings/",
         create_reading,
