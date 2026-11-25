@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 class Device(models.Model):
     name = models.CharField(max_length=100)
@@ -24,6 +25,20 @@ class Device(models.Model):
     created_at = models.DateTimeField(
         auto_now_add=True
     )
+
+    last_seen = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    @property
+    def is_online(self):
+        if not self.last_seen:
+            return False
+
+        age = timezone.now() - self.last_seen
+
+        return age.total_seconds() < 60
 
     def __str__(self):
         return self.name

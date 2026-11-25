@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from .models import Device, WeatherReading
 from .serializers import DeviceSerializer, WeatherReadingSerializer
 from .services import evaluate_reading
@@ -24,6 +25,24 @@ def create_reading(request):
     return Response(
         serializer.errors,
         status=status.HTTP_400_BAD_REQUEST
+    )
+
+@api_view(["POST"])
+def device_heartbeat(request, device_id):
+    device = get_object_or_404(
+        Device,
+        pk=device_id
+    )
+
+    device.last_seen = timezone.now()
+    device.save()
+
+    return Response(
+        {
+            "status": "online",
+            "device_id": device.id,
+            "last_seen": device.last_seen
+        }
     )
 
 @api_view(["GET"])

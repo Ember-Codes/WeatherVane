@@ -7,9 +7,18 @@ class DeviceAdmin(admin.ModelAdmin):
         "name",
         "location",
         "enabled",
+        "online_status",
+        "last_seen",
         "sample_interval",
         "created_at"
     )
+
+    @admin.display(
+        boolean=True,
+        description="Online"
+    )
+    def online_status(self, obj):
+        return obj.is_online
 
 @admin.register(WeatherReading)
 class WeatherReadingAdmin(admin.ModelAdmin):
