@@ -158,12 +158,21 @@
 
     </div>
 
+    {{ chart_labels|json_script:"chart-labels" }}
+    {{ chart_datasets|json_script:"chart-datasets" }}
     <script>
-        const labels =
-            {{ chart_labels| safe }};
+        const labels = JSON.parse(
+            document.getElementById(
+                "chart-labels"
+            ).textContent
+        );
 
-        const chartDatasets =
-            {{ chart_datasets| safe }};
+        const chartDatasets = JSON.parse(
+            document.getElementById(
+                "chart-datasets"
+            ).textContent
+        );
+
 
         new Chart(
             document.getElementById(

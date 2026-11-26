@@ -153,13 +153,9 @@ def dashboard(request):
         "devices": devices,
         "alerts": alerts,
 
-        "chart_labels": json.dumps(
-            chart_labels
-        ),
+        "chart_labels": chart_labels,
 
-        "chart_datasets": json.dumps(
-            datasets
-        )
+        "chart_datasets": datasets
     }
 
     return render(
